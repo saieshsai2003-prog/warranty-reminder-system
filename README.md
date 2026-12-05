@@ -4,6 +4,18 @@ A full-stack **Django** web application designed to help users register purchase
 
 Developed as an MCA academic portfolio project with a clean, responsive Bootstrap 5 dashboard, dark navy navigation, private document access control, and automated testing.
 
+## Abstract
+
+The **Warranty Reminder System** is a web-based application developed to simplify product warranty management and help users avoid missing warranty expiration deadlines. Managing warranty information for multiple purchased products manually can be difficult and time-consuming. This system provides a centralized platform where users can register their purchased products, maintain warranty details, and monitor warranty validity efficiently.
+
+The application allows users to create accounts, manage product information, record purchase dates, warranty durations and expiration dates, and upload supporting documents such as purchase invoices and warranty cards. It automatically calculates warranty expiration dates and monitors the remaining warranty period for each registered product.
+
+A key feature of the system is its automated notification mechanism, which generates in-app notifications and sends email reminders **30 days, 7 days, and 1 day** before a warranty expires. This helps users take timely action, such as contacting the seller or manufacturer for warranty-related services. The dashboard provides a centralized overview of registered products, active warranties, expiring warranties and expired warranties.
+
+The system is developed using **Python and Django** for backend processing, with **HTML, CSS, Bootstrap and JavaScript** for the user interface. Database integration is implemented using Django ORM, with MySQL support and SQLite for initial testing. Gmail SMTP is used for email notifications.
+
+Overall, the Warranty Reminder System provides an organized, user-friendly and efficient solution for managing product warranties, tracking expiration dates and delivering timely reminders through a centralized web application.
+
 ---
 
 ## Features
@@ -47,15 +59,19 @@ Developed as an MCA academic portfolio project with a clean, responsive Bootstra
 
 ## Screenshots
 
-Add genuine screenshots of the running application to `static/images/screenshots/` and embed them here. Before committing screenshots, hide personal email addresses, product serial numbers, invoices, and other private user data.
+### Dashboard
+![Dashboard](static/images/screenshots/dashboard.png)
 
-Suggested screenshots:
-- Dashboard
-- Products list
-- Product details and documents (use sample data only)
-- Reminders center
+### Products List
+![Products](static/images/screenshots/products.png)
 
+### Product Details
+![Product Details](static/images/screenshots/products-details.png)
+
+### Reminders Center
+![Reminders](static/images/screenshots/reminders.png)
 ---
+
 
 ## Installation & Setup (Windows 11)
 
@@ -310,3 +326,17 @@ warranty-reminder-system/
 ## Public Repository Safety
 
 This repository intentionally excludes local `.env` files, database files, virtual environments, and uploaded media. Copy `.env.example` to `.env` for local development and use your own credentials. Never commit Gmail App Passwords, Django secret keys, database passwords, real invoices, or private user documents. The included `.env.example` contains placeholders only.
+
+
+## 👨‍💻 Author
+
+**Saiesh M**
+
+MCA Student | Python & Django Developer
+
+- GitHub: https://github.com/saieshsai2003-prog
+- LinkedIn: https://linkedin.com/in/saiesh-m-156bb1351
+- Email: saieshsai2003@gmail.com
+
+  
+
