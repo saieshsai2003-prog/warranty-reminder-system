@@ -64,7 +64,7 @@ Overall, the Warranty Reminder System provides an organized, user-friendly and e
 ![Products](static/images/screenshots/products.png)
 
 ### Product Details
-![Product Details](static/images/screenshots/product-details.png)
+![Product Details](static/images/screenshots/products-details.png)
 
 ### Reminders Center
 ![Reminders](static/images/screenshots/reminders.png)
