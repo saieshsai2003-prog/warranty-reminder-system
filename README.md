@@ -251,3 +251,16 @@ warranty-reminder-system/
 ## Public Repository Safety
 
 This repository intentionally excludes local `.env` files, database files, virtual environments, and uploaded media. Copy `.env.example` to `.env` for local development and use your own credentials. Never commit Gmail App Passwords, Django secret keys, database passwords, real invoices, or private user documents. The included `.env.example` contains placeholders only.
+
+
+## 👨‍💻 Author
+
+**Saiesh M**
+
+MCA Student | Python & Django Developer
+
+- GitHub: https://github.com/saieshsai2003-prog
+- LinkedIn: https://linkedin.com/in/saiesh-m-156bb1351
+- Email: saieshsai2003@gmail.com
+
+  
