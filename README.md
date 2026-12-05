@@ -2,51 +2,51 @@
 
 A full-stack **Django** web application designed to help users register purchased products, securely store invoices and warranty cards, automatically track warranty coverage and expiry dates, and receive timely in-app and SMTP email reminders before warranties expire.
 
-Developed as an MCA academic portfolio project with a clean, responsive Bootstrap 5 dashboard, dark navy navigation, private document access control, and automated testing.
+Developed as an MCA academic portfolio project with a responsive Bootstrap 5 dashboard, dark navy navigation, private document access control, and an automated test suite.
 
 ---
 
 ## Features
 
 - **User Authentication & Profile Management**
-  - User registration, login, CSRF-protected logout, password change, and profile editing.
-  - Secure Django PBKDF2 password hashing and strict per-user data isolation.
-  - Profile page displaying username, full name, registered email, and an **Email Notifications** toggle (disabling emails skips email delivery while keeping in-app reminders active).
-  - Private profile avatar upload served through an authenticated ownership-checked endpoint.
+  - User registration, login, POST-only CSRF-protected logout, password change, and profile editing (`first_name`, `last_name`, `email`, `phone_number`, `location`, `avatar`).
+  - Django PBKDF2 password hashing, password validators, and strict per-user data isolation.
+  - Profile page with an **Email Notifications** toggle (`email_reminders_enabled` — disabling emails skips email delivery while keeping in-app reminders active).
+  - Private profile avatar upload (`JPG`, `PNG`, `WEBP` up to 3 MB) served through an authenticated ownership-checked endpoint (`/accounts/profile/avatar/`).
 - **Product & Warranty Management**
-  - Register products with brand, category (Laptop, Mobile phone, Television, Refrigerator, Washing machine, Electronics, Home appliances, Other), model number, serial number, purchase date, price, store/seller, and description.
-  - Automatic warranty expiry date calculation from warranty start date and duration (months) using exact calendar month arithmetic (`python-dateutil`), with live JavaScript calculation and optional manual override.
-  - Search by product name, brand, model, serial, or store; filter by category and warranty status; sort and paginate results.
+  - Register products with brand, category (`Laptop`, `Mobile phone`, `Television`, `Refrigerator`, `Washing machine`, `Electronics`, `Home appliances`, `Other`), model number, serial number, purchase date, price, store/seller, and description.
+  - Automatic warranty expiry date calculation from warranty start date and duration (months) using exact calendar-month arithmetic (`python-dateutil`), with live JavaScript calculation and optional manual override.
+  - Search by product name, brand, model, serial, or store; filter by category and warranty status; sort and paginate results (12 per page).
 - **Private Document Vault**
   - Upload product images (`JPG`, `PNG`, `WEBP` up to 5 MB) and invoices/warranty cards (`PDF`, `JPG`, `PNG`, `WEBP` up to 10 MB).
-  - Extension, size, Pillow image integrity, and PDF magic-header validation.
-  - Files are served strictly through authenticated, ownership-verified Django views (never exposed via unauthenticated public URLs).
+  - Extension, size, Pillow image integrity, and `%PDF-` magic-header validation (`products/validators.py`).
+  - Files are stored under `media/uploads/` and served strictly through authenticated, ownership-verified Django views (`/products/<id>/files/<doc_type>/`), never exposed as unauthenticated public media URLs.
 - **Interactive Dashboard**
   - KPI summary cards: Total Products, Active Warranties, Expiring Soon (next 30 days), and Expired Warranties.
   - Interactive Chart.js doughnut chart for warranty status distribution and category summary progress bars.
-  - Upcoming warranty expirations, reminder alerts, recent products, and integrated search/filter bar.
+  - Upcoming warranty expirations, active reminder alerts, recent products, and integrated search/filter bar.
 - **Automated Warranty Reminder System**
   - Automatic status calculation: **Active** (`> 30` days), **Expiring Soon** (`0–30` days), and **Expired** (`< 0` days).
-  - In-app reminders table showing Product Name, Expiry Date, Remaining Days, Reminder Status (`Unread`, `Read`, `Dismissed`), and Email Delivery status.
-  - SMTP email reminders at **30 days**, **7 days**, and **1 day** before expiry, with database uniqueness constraints preventing duplicate emails for the same warranty and interval.
-  - Responsive navy-and-white HTML email templates (`30-day`, `7-day`, and `1-day` stages) with plain-text fallback, HTML autoescaping, and one-click retry on failed deliveries.
-  - Custom SMTP `AUTH LOGIN` fallback backend (`reminders.backends.LoginFallbackEmailBackend`) and structured error logging.
-  - Django management command `python manage.py process_reminders` (honestly skips email sending and warns when SMTP is not configured).
+  - In-app reminders table showing Product Name, Expiry Date, Remaining Days, Reminder Status (`Unread`, `Read`, `Dismissed`), and Email Delivery status across `30-day`, `7-day`, `1-day`, and `Expired` stages.
+  - SMTP email reminders at **30 days**, **7 days**, and **1 day** before expiry, with a database uniqueness constraint (`unique_warranty_interval_expiry_reminder`) preventing duplicate reminders/emails for the same warranty, interval, and expiry date.
+  - Responsive HTML email templates (`30-day`, `7-day`, and `1-day` stages) with plain-text fallback, Django template autoescaping, and one-click retry on failed deliveries.
+  - Custom SMTP `AUTH LOGIN` fallback backend (`reminders.backends.LoginFallbackEmailBackend`) and structured `reminders` logger output.
+  - Django management command `python manage.py process_reminders` (skips email sending and clearly reports status when `EMAIL_ENABLED=False` or SMTP settings are incomplete).
 
 ---
 
 ## Technology Stack
 
-- **Backend:** Python 3.11+, Django 5.2, Django ORM
-- **Database:** MySQL (via `PyMySQL` + `cryptography`), with built-in SQLite fallback for quick local testing
-- **Frontend:** HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, JavaScript (ES6+), Chart.js 4
-- **Media & Utilities:** Pillow, `python-dateutil`, `python-dotenv`
+- **Backend:** Python 3.10+ (tested on Python 3.11), Django 5.x (`Django>=5.0,<6.0`), Django ORM
+- **Database:** SQLite (default local configuration via `DB_ENGINE=sqlite`) and MySQL (via `DB_ENGINE=mysql` with `PyMySQL` + `cryptography`)
+- **Frontend:** HTML5, CSS3, Bootstrap 5.3.3 (CDN), Bootstrap Icons 1.11.3 (CDN), JavaScript (ES6+), Chart.js 4.4.3 (CDN)
+- **Media & Utilities:** `Pillow`, `python-dateutil`, `python-dotenv`
 
 ---
 
 ## Screenshots
 
-Add genuine screenshots of the running application to `static/images/screenshots/` and embed them here. Before committing screenshots, hide personal email addresses, product serial numbers, invoices, and other private user data.
+Add screenshots of the running application to `static/images/screenshots/` and embed them here. Before committing screenshots, redact or avoid personal email addresses, product serial numbers, real invoices, and other private user data.
 
 Suggested screenshots:
 - Dashboard
@@ -58,7 +58,15 @@ Suggested screenshots:
 
 ## Installation & Setup (Windows 11)
 
+### Prerequisites
+
+- **Python 3.10+** (Python 3.11 recommended; ensure `Add python.exe to PATH` is enabled during installation)
+- **Git for Windows**
+- *(Optional)* **MySQL Server 8.0+** if using MySQL instead of the default SQLite database
+
 ### 1. Clone the Repository
+
+Open **Windows PowerShell** and run:
 
 ```powershell
 git clone https://github.com/saieshsai2003-prog/warranty-reminder-system.git
@@ -69,24 +77,46 @@ cd warranty-reminder-system
 
 ```powershell
 python -m venv venv
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 ```
+
+If PowerShell blocks script execution with an `ExecutionPolicy` error, allow locally created/signed scripts for the current user once and retry:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+.\venv\Scripts\Activate.ps1
+```
+
+*(If using Command Prompt `cmd.exe` instead of PowerShell, run `venv\Scripts\activate.bat`.)*
 
 ### 3. Install Dependencies
 
 ```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+> **Note:** `config/__init__.py` registers `PyMySQL` as `MySQLdb`, so installing database dependencies on Windows 11 does not require `mysqlclient` or Microsoft C++ Build Tools.
+
 ### 4. Configure Environment Variables
 
-Copy `.env.example` to `.env` and update values as needed:
+Copy `.env.example` to `.env`:
 
 ```powershell
-copy .env.example .env
+Copy-Item .env.example .env
 ```
 
-#### Option A: SQLite (Quick Initial Testing)
+Generate a strong `DJANGO_SECRET_KEY`:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Open `.env` and set `DJANGO_SECRET_KEY` to the generated value, then configure your database and optional SMTP settings.
+
+### 5. Configure the Database
+
+#### Option A: SQLite (Default Quick Local Setup)
 
 In `.env`, keep:
 
@@ -94,12 +124,12 @@ In `.env`, keep:
 DB_ENGINE=sqlite
 ```
 
-No external database server is required—Django will create `db.sqlite3` automatically on migration.
+No external database server is required. Django will create `db.sqlite3` in the project root when you run migrations.
 
-#### Option B: MySQL (Primary Production/Portfolio Database)
+#### Option B: MySQL (e.g., MySQL Server 8.0 on Windows 11)
 
-1. Ensure MySQL Server (e.g., MySQL 8.0) is installed and running on Windows 11.
-2. Create the database in MySQL:
+1. Ensure the MySQL Server service is running on Windows 11.
+2. Open MySQL Command Line Client (or MySQL Shell / Workbench) and create the database:
 
 ```sql
 CREATE DATABASE warranty_reminder_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -116,26 +146,59 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 ```
 
-### 5. Run Database Migrations
+`config/settings.py` automatically configures `utf8mb4` and `SET sql_mode='STRICT_TRANS_TABLES'` when `DB_ENGINE=mysql`.
+
+### 6. Apply Database Migrations
+
+All initial app migrations (`accounts`, `products`, `warranties`, `reminders`) are already included in the repository:
 
 ```powershell
-python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 6. Create a Superuser (Optional, for Django Admin)
+### 7. Create a Superuser (Optional, for Django Admin)
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-### 7. Start the Development Server
+### 8. Start the Development Server
 
 ```powershell
 python manage.py runserver
 ```
 
-Open your browser and visit `http://127.0.0.1:8000/`.
+Open your browser and visit `http://127.0.0.1:8000/` (or `http://127.0.0.1:8000/admin/` for Django Admin).
+
+> **Note:** The UI templates load Bootstrap, Bootstrap Icons, Chart.js, and Google Fonts (`Inter`) from CDNs, so browser internet access is needed for full styling and charts.
+
+---
+
+## Environment Variables Reference
+
+All settings in `config/settings.py` are loaded from `.env` via `python-dotenv`:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | Dev fallback when `DJANGO_DEBUG=True` | **Required** when `DJANGO_DEBUG=False` (raises `ImproperlyConfigured` if empty). |
+| `DJANGO_DEBUG` | `True` | Enables debug mode. Setting `False` also enables `SESSION_COOKIE_SECURE` and `CSRF_COOKIE_SECURE` (requiring HTTPS). |
+| `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated list of allowed hostnames. |
+| `DJANGO_TIME_ZONE` | `Asia/Kolkata` | Django `TIME_ZONE` used for date calculations (`timezone.localdate()`). |
+| `DB_ENGINE` | `sqlite` | Set to `mysql` for MySQL or `sqlite` for local `db.sqlite3`. |
+| `DB_NAME` | `warranty_reminder_db` | MySQL database name (used when `DB_ENGINE=mysql`). |
+| `DB_USER` | `root` | MySQL username (used when `DB_ENGINE=mysql`). |
+| `DB_PASSWORD` | *(empty)* | MySQL password (used when `DB_ENGINE=mysql`). |
+| `DB_HOST` | `127.0.0.1` | MySQL host (used when `DB_ENGINE=mysql`). |
+| `DB_PORT` | `3306` | MySQL port (used when `DB_ENGINE=mysql`). |
+| `EMAIL_ENABLED` | `False` | When `False`, uses Django's dummy backend and skips SMTP delivery. |
+| `EMAIL_HOST` | *(empty)* | SMTP server host (e.g., `smtp.gmail.com`). |
+| `EMAIL_PORT` | `587` | SMTP server port (`587` for STARTTLS, `465` for SSL). |
+| `EMAIL_USE_TLS` | `True` | Use STARTTLS (automatically forced `False` when `EMAIL_USE_SSL=True`). |
+| `EMAIL_USE_SSL` | `False` | Use implicit SSL/TLS. |
+| `EMAIL_HOST_USER` | *(empty)* | SMTP login username / sender email address. |
+| `EMAIL_HOST_PASSWORD` | *(empty)* | SMTP password or 16-character Gmail App Password. |
+| `DEFAULT_FROM_EMAIL` | `EMAIL_HOST_USER` or `Warranty Reminder <noreply@example.com>` | Optional override for outgoing `From` address. |
+| `APP_BASE_URL` | `http://127.0.0.1:8000` | Base URL used to build product links inside reminder emails. |
 
 ---
 
@@ -147,15 +210,15 @@ To scan all warranties, generate due in-app reminders, and dispatch SMTP emails 
 python manage.py process_reminders
 ```
 
-To generate only in-app notifications without sending emails:
+To generate only in-app notifications without attempting email delivery:
 
 ```powershell
 python manage.py process_reminders --no-email
 ```
 
-### SMTP Email Configuration
+### SMTP Email Configuration (Optional)
 
-To enable real email notifications, set the following in `.env`:
+To enable real email notifications with Gmail SMTP, turn on 2-Step Verification on your Google account, generate a **16-character App Password**, and update `.env`:
 
 ```env
 EMAIL_ENABLED=True
@@ -170,27 +233,33 @@ DEFAULT_FROM_EMAIL=
 APP_BASE_URL=http://127.0.0.1:8000
 ```
 
-> **Note:** If `EMAIL_ENABLED=False` or SMTP credentials are incomplete, the application and management command will clearly report that SMTP is not configured and will **not** claim emails were sent.
+> **Note:** If `EMAIL_ENABLED=False` or any of `EMAIL_HOST`, `EMAIL_HOST_USER`, or `EMAIL_HOST_PASSWORD` is missing, the application and management command skip SMTP delivery and report that SMTP is not configured.
 
-On Windows 11, you can schedule `venv\Scripts\python.exe manage.py process_reminders` daily using **Windows Task Scheduler**.
+### Scheduling Daily Reminders on Windows 11
+
+You can schedule daily reminder runs using **Windows Task Scheduler**:
+1. Open **Task Scheduler** -> **Create Basic Task** (daily trigger).
+2. Action: **Start a program**.
+3. **Program/script**: `D:\path\to\warranty-reminder-system\venv\Scripts\python.exe`
+4. **Add arguments**: `manage.py process_reminders`
+5. **Start in**: `D:\path\to\warranty-reminder-system`
 
 ---
 
 ## Running Tests & System Checks
+
+After installing dependencies and configuring `.env`, run Django's system check and test suite:
 
 ```powershell
 python manage.py check
 python manage.py test -v 2
 ```
 
-### Verified Test Results
-
-- `python manage.py check`: `System check identified no issues (0 silenced).`
-- `python manage.py test -v 2`: **25/25 tests passed**, covering:
-  - Registration, duplicate email rejection, login/logout, password change, profile validation, and authentication guards (`accounts`)
-  - Product CRUD, auto-expiry calculation, upload validation, private file access, dashboard KPIs/filters, and user data isolation (`products`)
-  - Month-end expiry date math, status classification (`Active`, `Expiring Soon`, `Expired`), and date validation (`warranties`)
-  - 30/7/1-day reminder generation, HTML & plain-text email templates, HTML injection escaping, per-owner email routing, disabled-preference handling, duplicate prevention, SMTP fallback/retry, and unconfigured SMTP handling (`reminders`)
+The test suite contains **25 test methods** across the four apps:
+- `accounts/tests.py` (7 tests): registration, duplicate email rejection, login/logout, authentication guards, profile updates, email validation/isolation, and password change.
+- `products/tests.py` (5 tests): product creation with auto-expiry and uploads, edit/delete cleanup, invalid upload rejection, per-user isolation across views/files, and dashboard KPIs/filters.
+- `warranties/tests.py` (3 tests): month-length expiry calculation, `Active`/`Expiring Soon`/`Expired` status classification, and expiry-before-start validation.
+- `reminders/tests.py` (10 tests): unconfigured SMTP handling, 30/7/1-day reminder generation and duplicate prevention, ownership checks, escalating interval behavior, delayed SMTP recovery, per-owner email routing, `LoginFallbackEmailBackend` `AUTH LOGIN` fallback, retry on failure, HTML/plain-text rendering with autoescaping, and user email preference opt-out.
 
 ---
 
@@ -203,9 +272,9 @@ warranty-reminder-system/
 ├── .env.example
 ├── .gitignore
 ├── README.md
-├── config/                  # Django project settings, root URLs, WSGI/ASGI
-├── accounts/                # Registration, login, logout, profile, notification settings, password change
-├── products/                # Product model, CRUD views, private widgets, private document serving
+├── config/                  # Django project settings, root URLs, WSGI/ASGI, PyMySQL setup
+├── accounts/                # Registration, login, logout, profile, avatar, password change
+├── products/                # Product model, CRUD views, upload validators, private file serving
 ├── warranties/              # Warranty model, expiry & status calculation, management views
 ├── reminders/               # ReminderNotification model, SMTP service/backend, process_reminders command
 ├── templates/
@@ -220,7 +289,9 @@ warranty-reminder-system/
 ├── static/
 │   ├── css/style.css
 │   ├── js/main.js
-│   └── images/logo.svg
+│   └── images/
+│       ├── logo.svg
+│       └── screenshots/     # Add sanitized screenshots here
 └── media/                   # Private user uploads (git-ignored)
 ```
 
@@ -233,7 +304,8 @@ warranty-reminder-system/
 - Extended warranty & service claim log tracking per product.
 - Scheduled background task runner (Celery / Django-Q2) or WhatsApp/SMS reminder integration.
 
+---
 
 ## Public Repository Safety
 
-This repository intentionally excludes local `.env` files, database files, virtual environments, and uploaded media. Copy `.env.example` to `.env` for local development and use your own credentials. Never commit Gmail App Passwords, Django secret keys, database passwords, real invoices, or private user documents. The included `.env.example` contains placeholders only.
+This repository excludes local `.env` files, SQLite/local database files, database dumps, key/certificate files, virtual environments, and uploaded `media/` files via `.gitignore`. Always copy `.env.example` to `.env` for local configuration and use your own credentials. Never commit Gmail App Passwords, Django secret keys, database passwords, real invoices, or private user documents.
