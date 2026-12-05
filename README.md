@@ -2,7 +2,7 @@
 
 A full-stack **Django** web application designed to help users register purchased products, securely store invoices and warranty cards, automatically track warranty coverage and expiry dates, and receive timely in-app and SMTP email reminders before warranties expire.
 
-Developed as an MCA academic portfolio project with a responsive Bootstrap 5 dashboard, dark navy navigation, private document access control, and an automated test suite.
+Developed as an MCA academic portfolio project with a clean, responsive Bootstrap 5 dashboard, dark navy navigation, private document access control, and automated testing.
 
 ---
 
@@ -44,9 +44,10 @@ Developed as an MCA academic portfolio project with a responsive Bootstrap 5 das
 
 ---
 
+
 ## Screenshots
 
-Add screenshots of the running application to `static/images/screenshots/` and embed them here. Before committing screenshots, redact or avoid personal email addresses, product serial numbers, real invoices, and other private user data.
+Add genuine screenshots of the running application to `static/images/screenshots/` and embed them here. Before committing screenshots, hide personal email addresses, product serial numbers, invoices, and other private user data.
 
 Suggested screenshots:
 - Dashboard
@@ -308,4 +309,4 @@ warranty-reminder-system/
 
 ## Public Repository Safety
 
-This repository excludes local `.env` files, SQLite/local database files, database dumps, key/certificate files, virtual environments, and uploaded `media/` files via `.gitignore`. Always copy `.env.example` to `.env` for local configuration and use your own credentials. Never commit Gmail App Passwords, Django secret keys, database passwords, real invoices, or private user documents.
+This repository intentionally excludes local `.env` files, database files, virtual environments, and uploaded media. Copy `.env.example` to `.env` for local development and use your own credentials. Never commit Gmail App Passwords, Django secret keys, database passwords, real invoices, or private user documents. The included `.env.example` contains placeholders only.
