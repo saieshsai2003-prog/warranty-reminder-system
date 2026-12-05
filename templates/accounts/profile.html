@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Warranty Reminder System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Profile &amp; Settings</h3>
+        <p class="text-muted mb-0">Manage your personal details, avatar, and reminder preferences.</p>
+    </div>
+    <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-primary">
+        <i class="bi bi-shield-lock me-1"></i> Change Password
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="ui-card text-center p-4">
+            <div class="mb-3 d-flex justify-content-center">
+                {% if profile.avatar %}
+                    <img src="{% url 'accounts:avatar' %}" alt="{{ user.username }}" class="avatar-circle avatar-circle-lg border">
+                {% else %}
+                    <div class="avatar-circle avatar-circle-lg">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+            </div>
+            <h5 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h5>
+            <p class="text-muted small mb-2">@{{ user.username }}</p>
+            <p class="text-muted small mb-3">{{ user.email|default:"No email set" }}</p>
+            <hr>
+            <div class="text-start small d-grid gap-2">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Username</span>
+                    <span class="fw-medium">{{ user.username }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Full Name</span>
+                    <span class="fw-medium">{{ user.get_full_name|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Registered Email</span>
+                    <span class="fw-medium text-truncate ms-2">{{ user.email|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Phone</span>
+                    <span class="fw-medium">{{ profile.phone_number|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Location</span>
+                    <span class="fw-medium">{{ profile.location|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Email Notifications</span>
+                    {% if profile.email_reminders_enabled %}
+                        <span class="badge badge-soft-success">Enabled</span>
+                    {% else %}
+                        <span class="badge badge-soft-secondary">Disabled</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Member Since</span>
+                    <span class="fw-medium">{{ user.date_joined|date:"d M Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h5 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>Edit Profile &amp; Notification Settings</h5>
+            </div>
+            <div class="ui-card-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" class="form-control bg-light" value="{{ user.username }}" readonly disabled>
+                            <div class="form-text">Your account username cannot be changed.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ user_form.email.id_for_label }}" class="form-label fw-semibold">Registered Email Address *</label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.email.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ user_form.first_name.id_for_label }}" class="form-label fw-semibold">First Name *</label>
+                            {{ user_form.first_name }}
+                            {% if user_form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.first_name.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ user_form.last_name.id_for_label }}" class="form-label fw-semibold">Last Name</label>
+                            {{ user_form.last_name }}
+                            {% if user_form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ user_form.last_name.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ profile_form.phone_number.id_for_label }}" class="form-label fw-semibold">Phone Number</label>
+                            {{ profile_form.phone_number }}
+                            {% if profile_form.phone_number.errors %}
+                                <div class="text-danger small mt-1">{{ profile_form.phone_number.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ profile_form.location.id_for_label }}" class="form-label fw-semibold">Location</label>
+                            {{ profile_form.location }}
+                            {% if profile_form.location.errors %}
+                                <div class="text-danger small mt-1">{{ profile_form.location.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ profile_form.avatar.id_for_label }}" class="form-label fw-semibold">Profile Picture (JPG, PNG, WEBP, max 3 MB)</label>
+                            {{ profile_form.avatar }}
+                            {% if profile_form.avatar.errors %}
+                                <div class="text-danger small mt-1">{{ profile_form.avatar.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="p-3 rounded-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-bell-fill text-primary me-2"></i>Email Notification Settings</h6>
+                            {% if profile.email_reminders_enabled %}
+                                <span class="badge badge-soft-success">Emails Enabled</span>
+                            {% else %}
+                                <span class="badge badge-soft-secondary">Emails Disabled</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            {{ profile_form.email_reminders_enabled }}
+                            <label class="form-check-label fw-semibold" for="{{ profile_form.email_reminders_enabled.id_for_label }}">
+                                Receive warranty reminder emails (30 days, 7 days, and 1 day before expiry)
+                            </label>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            When disabled, no emails are sent to your address, while in-app notifications continue to appear on your Dashboard and Reminders page.
+                        </p>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'products:dashboard' %}" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i> Save Profile &amp; Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

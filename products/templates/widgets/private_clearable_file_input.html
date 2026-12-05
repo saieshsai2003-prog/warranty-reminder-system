@@ -1,0 +1,14 @@
+{% if widget.is_initial %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 mb-2 bg-light border rounded-3 small">
+    <span class="text-success fw-semibold">
+        <i class="bi bi-check-circle-fill me-1"></i> File currently uploaded
+    </span>
+    {% if not widget.required %}
+    <div class="form-check m-0">
+        <input type="checkbox" class="form-check-input" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}>
+        <label class="form-check-label text-danger" for="{{ widget.checkbox_id }}">Remove current file</label>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>

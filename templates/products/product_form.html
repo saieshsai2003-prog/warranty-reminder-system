@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit {{ product.name }}{% else %}Add Product{% endif %} - Warranty Reminder System{% endblock %}
+{% block body_attrs %}{% if is_edit %}data-is-edit="true"{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% if is_edit %}{% url 'products:product_detail' product.pk %}{% else %}{% url 'products:product_list' %}{% endif %}" class="text-decoration-none small fw-semibold">
+        <i class="bi bi-arrow-left me-1"></i> Back
+    </a>
+    <h3 class="fw-bold mt-2 mb-1">{% if is_edit %}Edit Product &amp; Warranty{% else %}Register New Product{% endif %}</h3>
+    <p class="text-muted mb-0">Enter purchase details, upload documents, and configure warranty tracking.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if product_form.non_field_errors or warranty_form.non_field_errors %}
+    <div class="alert alert-danger">
+        {{ product_form.non_field_errors }}
+        {{ warranty_form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Product Details -->
+        <div class="col-lg-7">
+            <div class="ui-card mb-4">
+                <div class="ui-card-header">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-box-seam text-primary me-2"></i>Product Information</h6>
+                </div>
+                <div class="ui-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ product_form.name.id_for_label }}" class="form-label fw-semibold">Product Name *</label>
+                            {{ product_form.name }}
+                            {% if product_form.name.errors %}<div class="text-danger small mt-1">{{ product_form.name.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.brand.id_for_label }}" class="form-label fw-semibold">Brand *</label>
+                            {{ product_form.brand }}
+                            {% if product_form.brand.errors %}<div class="text-danger small mt-1">{{ product_form.brand.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.category.id_for_label }}" class="form-label fw-semibold">Category *</label>
+                            {{ product_form.category }}
+                            {% if product_form.category.errors %}<div class="text-danger small mt-1">{{ product_form.category.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.store_name.id_for_label }}" class="form-label fw-semibold">Store / Seller Name</label>
+                            {{ product_form.store_name }}
+                            {% if product_form.store_name.errors %}<div class="text-danger small mt-1">{{ product_form.store_name.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.model_number.id_for_label }}" class="form-label fw-semibold">Model Number</label>
+                            {{ product_form.model_number }}
+                            {% if product_form.model_number.errors %}<div class="text-danger small mt-1">{{ product_form.model_number.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.serial_number.id_for_label }}" class="form-label fw-semibold">Serial Number</label>
+                            {{ product_form.serial_number }}
+                            {% if product_form.serial_number.errors %}<div class="text-danger small mt-1">{{ product_form.serial_number.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.purchase_date.id_for_label }}" class="form-label fw-semibold">Purchase Date *</label>
+                            {{ product_form.purchase_date }}
+                            {% if product_form.purchase_date.errors %}<div class="text-danger small mt-1">{{ product_form.purchase_date.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.purchase_price.id_for_label }}" class="form-label fw-semibold">Purchase Price</label>
+                            {{ product_form.purchase_price }}
+                            {% if product_form.purchase_price.errors %}<div class="text-danger small mt-1">{{ product_form.purchase_price.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ product_form.description.id_for_label }}" class="form-label fw-semibold">Product Description</label>
+                            {{ product_form.description }}
+                            {% if product_form.description.errors %}<div class="text-danger small mt-1">{{ product_form.description.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="ui-card">
+                <div class="ui-card-header">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-cloud-upload text-primary me-2"></i>Images &amp; Documents</h6>
+                </div>
+                <div class="ui-card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="{{ product_form.product_image.id_for_label }}" class="form-label fw-semibold">Product Image (JPG, PNG, WEBP, max 5 MB)</label>
+                            {{ product_form.product_image }}
+                            {% if product_form.product_image.errors %}<div class="text-danger small mt-1">{{ product_form.product_image.errors|join:", " }}</div>{% endif %}
+                            <img id="productImagePreview"
+                                 src="{% if is_edit and product.product_image %}{% url 'products:serve_file' product.pk 'image' %}{% endif %}"
+                                 alt="Preview"
+                                 class="mt-2 rounded border {% if not is_edit or not product.product_image %}d-none{% endif %}"
+                                 style="max-height: 140px;">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.invoice_file.id_for_label }}" class="form-label fw-semibold">Invoice / Purchase Bill (PDF or Image, max 10 MB)</label>
+                            {{ product_form.invoice_file }}
+                            {% if is_edit and product.invoice_file %}
+                            <div class="mt-1 small">
+                                <a href="{% url 'products:serve_file' product.pk 'invoice' %}" target="_blank" rel="noopener" class="text-decoration-none me-2">
+                                    <i class="bi bi-eye"></i> View current invoice
+                                </a>
+                                <a href="{% url 'products:serve_file' product.pk 'invoice' %}?download=1" class="text-decoration-none">
+                                    <i class="bi bi-download"></i> Download
+                                </a>
+                            </div>
+                            {% endif %}
+                            {% if product_form.invoice_file.errors %}<div class="text-danger small mt-1">{{ product_form.invoice_file.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ product_form.warranty_card_file.id_for_label }}" class="form-label fw-semibold">Warranty Card (PDF or Image, max 10 MB)</label>
+                            {{ product_form.warranty_card_file }}
+                            {% if is_edit and product.warranty_card_file %}
+                            <div class="mt-1 small">
+                                <a href="{% url 'products:serve_file' product.pk 'warranty_card' %}" target="_blank" rel="noopener" class="text-decoration-none me-2">
+                                    <i class="bi bi-eye"></i> View current card
+                                </a>
+                                <a href="{% url 'products:serve_file' product.pk 'warranty_card' %}?download=1" class="text-decoration-none">
+                                    <i class="bi bi-download"></i> Download
+                                </a>
+                            </div>
+                            {% endif %}
+                            {% if product_form.warranty_card_file.errors %}<div class="text-danger small mt-1">{{ product_form.warranty_card_file.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warranty Details -->
+        <div class="col-lg-5">
+            <div class="ui-card">
+                <div class="ui-card-header">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-shield-check text-primary me-2"></i>Warranty Details</h6>
+                </div>
+                <div class="ui-card-body">
+                    <div class="d-grid gap-3">
+                        <div>
+                            <label for="{{ warranty_form.duration_months.id_for_label }}" class="form-label fw-semibold">Warranty Duration (Months) *</label>
+                            {{ warranty_form.duration_months }}
+                            {% if warranty_form.duration_months.errors %}<div class="text-danger small mt-1">{{ warranty_form.duration_months.errors|join:", " }}</div>{% endif %}
+                        </div>
+
+                        <div>
+                            <label for="{{ warranty_form.start_date.id_for_label }}" class="form-label fw-semibold">Warranty Start Date *</label>
+                            {{ warranty_form.start_date }}
+                            {% if warranty_form.start_date.errors %}<div class="text-danger small mt-1">{{ warranty_form.start_date.errors|join:", " }}</div>{% endif %}
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="{{ warranty_form.expiry_date.id_for_label }}" class="form-label fw-semibold mb-0">Warranty Expiry Date</label>
+                                <button type="button" id="recalcExpiryBtn" class="btn btn-link btn-sm p-0 text-decoration-none">
+                                    <i class="bi bi-arrow-repeat"></i> Recalculate
+                                </button>
+                            </div>
+                            {{ warranty_form.expiry_date }}
+                            <div id="expiryCalcHint" class="form-text">
+                                Automatically computed from start date &amp; duration, or edit manually.
+                            </div>
+                            {% if warranty_form.expiry_date.errors %}<div class="text-danger small mt-1">{{ warranty_form.expiry_date.errors|join:", " }}</div>{% endif %}
+                        </div>
+
+                        <div>
+                            <label for="{{ warranty_form.warranty_provider.id_for_label }}" class="form-label fw-semibold">Warranty Provider</label>
+                            {{ warranty_form.warranty_provider }}
+                            {% if warranty_form.warranty_provider.errors %}<div class="text-danger small mt-1">{{ warranty_form.warranty_provider.errors|join:", " }}</div>{% endif %}
+                        </div>
+
+                        <div>
+                            <label for="{{ warranty_form.notes.id_for_label }}" class="form-label fw-semibold">Warranty Notes</label>
+                            {{ warranty_form.notes }}
+                            {% if warranty_form.notes.errors %}<div class="text-danger small mt-1">{{ warranty_form.notes.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary py-2">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            {% if is_edit %}Save Changes{% else %}Save Product &amp; Warranty{% endif %}
+                        </button>
+                        <a href="{% if is_edit %}{% url 'products:product_detail' product.pk %}{% else %}{% url 'products:product_list' %}{% endif %}" class="btn btn-light border">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

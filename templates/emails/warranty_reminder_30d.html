@@ -1,0 +1,20 @@
+{% extends 'emails/warranty_reminder_base.html' %}
+
+{% block preheader %}30-day advance reminder: {{ product.name }} ({{ product.brand }}) warranty expires on {{ expiry_date_str }}.{% endblock %}
+{% block stage_label %}30-Day Advance Notice{% endblock %}
+{% block badge_bg %}#dbeafe{% endblock %}
+{% block badge_color %}#1e40af{% endblock %}
+{% block callout_bg %}#eff6ff{% endblock %}
+{% block callout_border %}#2563eb{% endblock %}
+{% block callout_title_color %}#1e40af{% endblock %}
+{% block remaining_color %}#1d4ed8{% endblock %}
+
+{% block callout_heading %}30-Day Advance Warranty Reminder{% endblock %}
+
+{% block stage_intro %}
+Your product warranty is entering its final month of coverage. This <strong>30-day reminder</strong> gives you plenty of time to inspect your product and confirm your documents are ready.
+{% endblock %}
+
+{% block action_guidance %}
+Please check your product condition, review your uploaded invoice and warranty card, and consider scheduling any needed manufacturer service or warranty extension before <strong>{{ expiry_date_str }}</strong>.
+{% endblock %}

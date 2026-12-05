@@ -1,0 +1,20 @@
+{% extends 'emails/warranty_reminder_base.html' %}
+
+{% block preheader %}Final alert: {{ product.name }} ({{ product.brand }}) warranty expires on {{ expiry_date_str }}.{% endblock %}
+{% block stage_label %}Final 1-Day Alert{% endblock %}
+{% block badge_bg %}#fee2e2{% endblock %}
+{% block badge_color %}#991b1b{% endblock %}
+{% block callout_bg %}#fef2f2{% endblock %}
+{% block callout_border %}#dc2626{% endblock %}
+{% block callout_title_color %}#991b1b{% endblock %}
+{% block remaining_color %}#dc2626{% endblock %}
+
+{% block callout_heading %}Final 1-Day Warranty Expiry Alert{% endblock %}
+
+{% block stage_intro %}
+<strong>Urgent notice:</strong> your warranty coverage for this product is about to expire immediately. Check your coverage details today so you do not lose protection.
+{% endblock %}
+
+{% block action_guidance %}
+Open your product record immediately to download your invoice or warranty card and submit any pending warranty claim before the deadline on <strong>{{ expiry_date_str }}</strong>.
+{% endblock %}

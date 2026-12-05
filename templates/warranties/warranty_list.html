@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Warranties - Warranty Reminder System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Warranties Overview</h3>
+        <p class="text-muted mb-0">Track start dates, durations, expiry timelines, and renewal updates.</p>
+    </div>
+    <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add Product
+    </a>
+</div>
+
+<!-- Quick Status Tabs -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'warranties:warranty_list' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-light border{% endif %}">
+        All ({{ counts.total }})
+    </a>
+    <a href="?status=active" class="btn btn-sm {% if status_filter == 'active' %}btn-success{% else %}btn-light border{% endif %}">
+        Active ({{ counts.active }})
+    </a>
+    <a href="?status=expiring_soon" class="btn btn-sm {% if status_filter == 'expiring_soon' %}btn-warning{% else %}btn-light border{% endif %}">
+        Expiring Soon ({{ counts.expiring_soon }})
+    </a>
+    <a href="?status=expired" class="btn btn-sm {% if status_filter == 'expired' %}btn-danger{% else %}btn-light border{% endif %}">
+        Expired ({{ counts.expired }})
+    </a>
+</div>
+
+<div class="ui-card mb-4">
+    <div class="ui-card-body py-3">
+        <form method="get" class="row g-2 align-items-center">
+            {% if status_filter %}
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            {% endif %}
+            <div class="col-md-10">
+                <input type="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by product name, brand, or warranty provider...">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+                {% if search_query %}
+                <a href="{% url 'warranties:warranty_list' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" class="btn btn-light border">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ui-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Duration</th>
+                    <th>Start Date</th>
+                    <th>Expiry Date</th>
+                    <th>Remaining</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for warranty in warranties %}
+                <tr>
+                    <td>
+                        <a href="{% url 'products:product_detail' warranty.product.pk %}" class="fw-semibold text-dark text-decoration-none">
+                            {{ warranty.product.name }}
+                        </a>
+                        <div class="small text-muted">
+                            {{ warranty.product.brand }}
+                            {% if warranty.warranty_provider %} &middot; {{ warranty.warranty_provider }}{% endif %}
+                        </div>
+                    </td>
+                    <td>{{ warranty.duration_months }} mo</td>
+                    <td class="text-nowrap">{{ warranty.start_date|date:"d M Y" }}</td>
+                    <td class="text-nowrap fw-medium">{{ warranty.expiry_date|date:"d M Y" }}</td>
+                    <td class="text-nowrap">
+                        {% if warranty.days_remaining < 0 %}
+                            <span class="text-danger fw-semibold">{{ warranty.days_remaining }} days</span>
+                        {% elif warranty.days_remaining == 0 %}
+                            <span class="text-danger fw-semibold">Today</span>
+                        {% else %}
+                            <span class="fw-semibold">{{ warranty.days_remaining }} day{{ warranty.days_remaining|pluralize }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-soft-{{ warranty.status_badge_class }}">
+                            {{ warranty.status_label }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'warranties:warranty_update' warranty.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil-square me-1"></i> Update
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        No warranties match your criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

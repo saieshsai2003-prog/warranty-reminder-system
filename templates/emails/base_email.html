@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block email_title %}Warranty Reminder System{% endblock %}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f1f5f9; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0f172a; -webkit-font-smoothing:antialiased;">
+    <!-- Preheader -->
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent;">
+        {% block preheader %}Important warranty coverage reminder for your registered product.{% endblock %}
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9; width:100%; border-collapse:collapse;">
+        <tr>
+            <td align="center" style="padding:28px 14px;">
+                <!-- Centered Container -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:14px; overflow:hidden; border:1px solid #e2e8f0; box-shadow:0 6px 24px rgba(15, 23, 42, 0.08); border-collapse:separate;">
+                    <!-- Navy Brand Header -->
+                    <tr>
+                        <td style="background-color:#0f172a; background-image:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding:26px 30px; text-align:left;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td>
+                                        <div style="font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#93c5fd; margin-bottom:4px;">
+                                            WarrantyGuard
+                                        </div>
+                                        <div style="font-size:21px; font-weight:700; color:#ffffff; line-height:1.25;">
+                                            Warranty Reminder System
+                                        </div>
+                                    </td>
+                                    <td align="right" valign="middle">
+                                        {% block header_badge %}{% endblock %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Main Body -->
+                    <tr>
+                        <td style="padding:30px 30px 24px 30px; background-color:#ffffff;">
+                            {% block email_body %}{% endblock %}
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color:#f8fafc; border-top:1px solid #e2e8f0; padding:20px 30px; text-align:center;">
+                            <p style="margin:0 0 8px 0; font-size:13px; color:#475569; line-height:1.5;">
+                                This automated alert was sent to <strong>{{ recipient_email }}</strong> by <strong>Warranty Reminder System</strong>.
+                            </p>
+                            <p style="margin:0; font-size:12px; color:#64748b; line-height:1.5;">
+                                <a href="{{ reminders_url }}" style="color:#2563eb; text-decoration:none; font-weight:600;">View All Reminders</a>
+                                &nbsp;&bull;&nbsp;
+                                <a href="{{ profile_url }}" style="color:#2563eb; text-decoration:none; font-weight:600;">Manage Email Preferences</a>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

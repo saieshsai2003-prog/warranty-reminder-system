@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In - Warranty Reminder System{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+    <div class="auth-card row g-0">
+        <div class="col-lg-5 auth-aside d-none d-lg-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <img src="{% static 'images/logo.svg' %}" alt="WarrantyGuard" width="40" height="40">
+                    <div>
+                        <div class="fw-bold fs-5">WarrantyGuard</div>
+                        <div class="small text-white-50">Warranty Reminder System</div>
+                    </div>
+                </div>
+                <h2 class="fw-bold mb-3">Never lose track of a product warranty again.</h2>
+                <p class="text-white-50 mb-4">
+                    Store invoices, warranty cards, serial numbers, and get timely alerts before coverage expires.
+                </p>
+                <ul class="list-unstyled d-grid gap-2 small">
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-info"></i>
+                        <span>Automatic expiry date &amp; status calculation</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-info"></i>
+                        <span>30, 7 &amp; 1-day expiration reminders</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-info"></i>
+                        <span>Private invoice &amp; warranty document vault</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="small text-white-50">
+                Built with Django, Bootstrap 5 &amp; MySQL/SQLite
+            </div>
+        </div>
+
+        <div class="col-lg-7 p-4 p-md-5">
+            <div class="d-flex align-items-center gap-2 mb-3 d-lg-none">
+                <img src="{% static 'images/logo.svg' %}" alt="Logo" width="32" height="32">
+                <span class="fw-bold fs-5">WarrantyGuard</span>
+            </div>
+            <h3 class="fw-bold mb-1">Welcome back</h3>
+            <p class="text-muted mb-4">Sign in to manage your registered products and warranties.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} py-2">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </button>
+            </form>
+
+            <p class="text-center text-muted small mb-0">
+                Don't have an account?
+                <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none">Create an account</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

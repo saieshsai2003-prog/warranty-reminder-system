@@ -1,0 +1,25 @@
+{% autoescape off %}Hello {{ recipient_name }},
+
+{{ stage_summary }}
+
+{{ reminder.message }}
+
+Reminder Stage: {{ interval_label }}
+
+Product & Warranty Details:
+- Product Name: {{ product.name }}
+- Brand: {{ product.brand }}
+- Category: {{ category_display }}
+- Model Number: {{ product.model_number|default:"N/A" }}
+- Serial Number: {{ product.serial_number|default:"N/A" }}
+- Purchase Date: {{ purchase_date_str }}
+- Warranty Expiry Date: {{ expiry_date_str }}
+- Days Remaining: {% if days_left == 0 %}Expires Today (0 days){% elif days_left == 1 %}1 day{% else %}{{ days_left }} days{% endif %}
+
+Please check your warranty details, invoice, and warranty card before coverage ends:
+View Product Details: {{ product_url }}
+View All Reminders: {{ reminders_url }}
+Manage Email Preferences: {{ profile_url }}
+
+--
+Warranty Reminder System{% endautoescape %}

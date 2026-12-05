@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Reminders - Warranty Reminder System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Warranty Reminders</h3>
+        <p class="text-muted mb-0">
+            Track upcoming warranty expirations at 30-day, 7-day, and 1-day intervals.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if counts.unread > 0 %}
+        <form method="post" action="{% url 'reminders:mark_all_read' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-light border">
+                <i class="bi bi-check2-all me-1"></i> Mark All Read
+            </button>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'reminders:process_now' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-arrow-clockwise me-1"></i> Sync &amp; Process Reminders
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Honest SMTP & User Preference Banner -->
+{% if not user.profile.email_reminders_enabled %}
+<div class="alert alert-secondary border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-bell-slash-fill fs-5"></i>
+        <div>
+            <strong>Email Notifications Disabled:</strong> You turned off warranty reminder emails in your profile settings. In-app reminders remain active.
+        </div>
+    </div>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-primary">
+        Manage Notification Settings
+    </a>
+</div>
+{% elif smtp_configured %}
+<div class="alert alert-success border-0 shadow-sm d-flex align-items-center gap-2 mb-4">
+    <i class="bi bi-envelope-check-fill fs-5"></i>
+    <div>
+        <strong>Email Reminders Active:</strong> {{ smtp_reason }}
+        Emails are dispatched at 30, 7, and 1 day before expiry without duplicates.
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info border-0 shadow-sm mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle-fill fs-5"></i>
+            <div>
+                <strong>In-App Reminders Active (SMTP Not Configured):</strong> {{ smtp_reason }}
+                Email notifications are paused until SMTP credentials are set in <code>.env</code>.
+            </div>
+        </div>
+        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#smtpSetupHelp">
+            How to Enable Email
+        </button>
+    </div>
+    <div class="collapse mt-3" id="smtpSetupHelp">
+        <div class="p-3 bg-white rounded-3 border small text-dark">
+            <div class="fw-semibold mb-1">Enable SMTP Email Reminders in <code>.env</code> (then restart the server):</div>
+            <pre class="mb-0 bg-light p-2 rounded border"><code>EMAIL_ENABLED=True
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your_email@gmail.com
+EMAIL_HOST_PASSWORD=your_16_char_app_password</code></pre>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Filter Bar -->
+<div class="ui-card mb-4">
+    <div class="ui-card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted mb-1">Search</label>
+                <input type="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Search product or reminder title...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Reminder Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Active (Unread &amp; Read)</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Interval</label>
+                <select name="interval" class="form-select">
+                    <option value="">All Intervals</option>
+                    {% for value, label in interval_choices %}
+                    <option value="{{ value }}" {% if interval_filter == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                {% if status_filter or interval_filter or search_query %}
+                <a href="{% url 'reminders:reminder_list' %}" class="btn btn-light border">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reminders Table -->
+<div class="ui-card">
+    <div class="ui-card-header">
+        <h6 class="fw-bold mb-0">
+            <i class="bi bi-bell-fill text-primary me-2"></i>Reminder Notifications
+        </h6>
+        <span class="small text-muted">
+            Unread: <strong>{{ counts.unread }}</strong> &middot;
+            Read: <strong>{{ counts.read }}</strong> &middot;
+            Dismissed: <strong>{{ counts.dismissed }}</strong>
+        </span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Interval</th>
+                    <th>Expiry Date</th>
+                    <th>Remaining Days</th>
+                    <th>Reminder Status</th>
+                    <th>Email Delivery</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reminder in reminders %}
+                <tr class="{% if reminder.status == 'unread' %}table-light{% endif %}">
+                    <td>
+                        <a href="{% url 'products:product_detail' reminder.product.pk %}" class="fw-semibold text-dark text-decoration-none">
+                            {{ reminder.product.name }}
+                        </a>
+                        <div class="small text-muted">{{ reminder.message }}</div>
+                    </td>
+                    <td class="text-nowrap">
+                        <span class="badge badge-soft-primary">{{ reminder.get_interval_days_display }}</span>
+                    </td>
+                    <td class="text-nowrap">{{ reminder.warranty.expiry_date|date:"d M Y" }}</td>
+                    <td class="text-nowrap">
+                        {% if reminder.days_remaining < 0 %}
+                            <span class="badge badge-soft-danger">Expired ({{ reminder.days_remaining }}d)</span>
+                        {% elif reminder.days_remaining == 0 %}
+                            <span class="badge badge-soft-danger">Expires Today</span>
+                        {% elif reminder.days_remaining <= 7 %}
+                            <span class="badge badge-soft-danger">{{ reminder.days_remaining }} day{{ reminder.days_remaining|pluralize }}</span>
+                        {% else %}
+                            <span class="badge badge-soft-warning">{{ reminder.days_remaining }} day{{ reminder.days_remaining|pluralize }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if reminder.status == 'unread' %}
+                            <span class="badge badge-soft-primary">Unread</span>
+                        {% elif reminder.status == 'read' %}
+                            <span class="badge badge-soft-secondary">Read</span>
+                        {% else %}
+                            <span class="badge badge-soft-secondary">Dismissed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if reminder.email_status == 'sent' %}
+                            <span class="badge badge-soft-success" title="Sent at {{ reminder.email_sent_at|date:'d M Y H:i' }}">Sent</span>
+                        {% elif reminder.email_status == 'failed' %}
+                            <span class="badge badge-soft-danger" title="{{ reminder.email_error }}">Failed</span>
+                            {% if reminder.email_error %}
+                            <div class="small text-danger mt-1" style="max-width: 240px;" title="{{ reminder.email_error }}">
+                                {{ reminder.email_error|truncatechars:85 }}
+                            </div>
+                            {% endif %}
+                        {% elif reminder.email_status == 'skipped_not_configured' %}
+                            <span class="badge badge-soft-secondary">SMTP Off</span>
+                        {% else %}
+                            <span class="badge badge-soft-secondary">{{ reminder.get_email_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-inline-flex gap-1">
+                            {% if reminder.email_status == 'failed' or reminder.email_status == 'pending' or reminder.email_status == 'skipped_not_configured' %}
+                                {% if reminder.interval_days != 0 %}
+                                <form method="post" action="{% url 'reminders:retry_email' reminder.pk %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Retry Email Delivery">
+                                        <i class="bi bi-envelope-arrow-up"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            {% endif %}
+                            {% if reminder.status == 'unread' %}
+                            <form method="post" action="{% url 'reminders:update_status' reminder.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="read">
+                                <button type="submit" class="btn btn-sm btn-light border" title="Mark as Read">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if reminder.status != 'dismissed' %}
+                            <form method="post" action="{% url 'reminders:update_status' reminder.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="dismissed">
+                                <button type="submit" class="btn btn-sm btn-light border text-muted" title="Dismiss">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{% url 'reminders:update_status' reminder.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="unread">
+                                <button type="submit" class="btn btn-sm btn-light border" title="Restore">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-check-circle fs-1 text-success d-block mb-2"></i>
+                        No reminder notifications in this view.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

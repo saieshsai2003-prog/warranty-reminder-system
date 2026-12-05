@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Warranty Reminder System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">My Products</h3>
+        <p class="text-muted mb-0">
+            Showing {{ total_filtered }} registered product{{ total_filtered|pluralize }}.
+        </p>
+    </div>
+    <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add New Product
+    </a>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="ui-card mb-4">
+    <div class="ui-card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted mb-1">Search</label>
+                <input type="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Product, brand, model, serial, store...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for value, label in categories %}
+                    <option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Warranty Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="expiry_asc" {% if sort_by == 'expiry_asc' %}selected{% endif %}>Expiry (Soonest)</option>
+                    <option value="expiry_desc" {% if sort_by == 'expiry_desc' %}selected{% endif %}>Expiry (Latest)</option>
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100" title="Apply filters">
+                    <i class="bi bi-funnel"></i>
+                </button>
+                {% if search_query or category_filter or status_filter or sort_by != 'newest' %}
+                <a href="{% url 'products:product_list' %}" class="btn btn-light border" title="Reset">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Product Grid -->
+{% if products %}
+<div class="row g-4">
+    {% for product in products %}
+    <div class="col-md-6 col-xl-4">
+        <div class="ui-card h-100 d-flex flex-column">
+            {% if product.product_image %}
+                <img src="{% url 'products:serve_file' product.pk 'image' %}" alt="{{ product.name }}" class="product-card-img">
+            {% else %}
+                <div class="product-card-placeholder">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+            {% endif %}
+
+            <div class="p-3 flex-grow-1 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <span class="badge badge-soft-primary mb-1">{{ product.get_category_display }}</span>
+                        <h5 class="fw-bold mb-0">
+                            <a href="{% url 'products:product_detail' product.pk %}" class="text-dark text-decoration-none">
+                                {{ product.name }}
+                            </a>
+                        </h5>
+                        <div class="small text-muted">{{ product.brand }}{% if product.model_number %} &middot; {{ product.model_number }}{% endif %}</div>
+                    </div>
+                    {% if product.warranty %}
+                    <span class="badge badge-soft-{{ product.warranty.status_badge_class }} text-nowrap">
+                        {{ product.warranty.status_label }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="small text-muted d-grid gap-1 my-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Purchased:</span>
+                        <span class="fw-medium text-dark">{{ product.purchase_date|date:"d M Y" }}</span>
+                    </div>
+                    {% if product.warranty %}
+                    <div class="d-flex justify-content-between">
+                        <span>Warranty Expires:</span>
+                        <span class="fw-medium text-dark">{{ product.warranty.expiry_date|date:"d M Y" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Remaining:</span>
+                        {% if product.warranty.days_remaining < 0 %}
+                            <span class="fw-semibold text-danger">Expired</span>
+                        {% elif product.warranty.days_remaining == 0 %}
+                            <span class="fw-semibold text-danger">Expires today</span>
+                        {% else %}
+                            <span class="fw-semibold text-dark">{{ product.warranty.days_remaining }} day{{ product.warranty.days_remaining|pluralize }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                    <div class="small text-muted">
+                        {% if product.invoice_file %}<i class="bi bi-file-earmark-text text-primary me-1" title="Invoice uploaded"></i>{% endif %}
+                        {% if product.warranty_card_file %}<i class="bi bi-file-earmark-check text-success" title="Warranty card uploaded"></i>{% endif %}
+                    </div>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'products:product_detail' product.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        <a href="{% url 'products:product_update' product.pk %}" class="btn btn-sm btn-light border" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'products:product_delete' product.pk %}" class="btn btn-sm btn-light border text-danger" title="Delete">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Product pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&category={{ category_filter|urlencode }}&status={{ status_filter|urlencode }}&sort={{ sort_by|urlencode }}">Previous</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&category={{ category_filter|urlencode }}&status={{ status_filter|urlencode }}&sort={{ sort_by|urlencode }}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="ui-card text-center p-5">
+    <i class="bi bi-box-seam fs-1 text-muted d-block mb-3"></i>
+    <h5 class="fw-bold">No products found</h5>
+    <p class="text-muted mb-3">
+        {% if search_query or category_filter or status_filter %}
+            Try clearing your search or filter selections.
+        {% else %}
+            Add your purchased electronics and appliances to start tracking warranties.
+        {% endif %}
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        {% if search_query or category_filter or status_filter %}
+        <a href="{% url 'products:product_list' %}" class="btn btn-light border">Clear Filters</a>
+        {% endif %}
+        <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add Product
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

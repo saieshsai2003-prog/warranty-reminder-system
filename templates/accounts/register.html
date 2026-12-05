@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account - Warranty Reminder System{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+    <div class="auth-card row g-0">
+        <div class="col-lg-5 auth-aside d-none d-lg-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <img src="{% static 'images/logo.svg' %}" alt="WarrantyGuard" width="40" height="40">
+                    <div>
+                        <div class="fw-bold fs-5">WarrantyGuard</div>
+                        <div class="small text-white-50">Warranty Reminder System</div>
+                    </div>
+                </div>
+                <h2 class="fw-bold mb-3">Organize every purchase in one secure place.</h2>
+                <p class="text-white-50 mb-4">
+                    Create your personal account to track laptops, phones, appliances, invoices, and claim deadlines.
+                </p>
+            </div>
+            <div class="small text-white-50">
+                Your products and uploaded documents remain strictly private to your account.
+            </div>
+        </div>
+
+        <div class="col-lg-7 p-4 p-md-5">
+            <div class="d-flex align-items-center gap-2 mb-3 d-lg-none">
+                <img src="{% static 'images/logo.svg' %}" alt="Logo" width="32" height="32">
+                <span class="fw-bold fs-5">WarrantyGuard</span>
+            </div>
+            <h3 class="fw-bold mb-1">Create your account</h3>
+            <p class="text-muted mb-4">Start tracking product warranties in under a minute.</p>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">First Name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">Last Name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold">Password</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold">Confirm Password</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 mt-4 mb-3">
+                    <i class="bi bi-person-plus me-1"></i> Register Account
+                </button>
+            </form>
+
+            <p class="text-center text-muted small mb-0">
+                Already have an account?
+                <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

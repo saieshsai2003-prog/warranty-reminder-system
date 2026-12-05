@@ -1,0 +1,20 @@
+{% extends 'emails/warranty_reminder_base.html' %}
+
+{% block preheader %}7-day reminder: {{ product.name }} ({{ product.brand }}) warranty expires on {{ expiry_date_str }}.{% endblock %}
+{% block stage_label %}7-Day Urgent Reminder{% endblock %}
+{% block badge_bg %}#fef3c7{% endblock %}
+{% block badge_color %}#92400e{% endblock %}
+{% block callout_bg %}#fffbeb{% endblock %}
+{% block callout_border %}#f59e0b{% endblock %}
+{% block callout_title_color %}#b45309{% endblock %}
+{% block remaining_color %}#b45309{% endblock %}
+
+{% block callout_heading %}7-Day Urgent Warranty Reminder{% endblock %}
+
+{% block stage_intro %}
+Time is running short: you have <strong>1 week or less</strong> remaining on the warranty for your registered product.
+{% endblock %}
+
+{% block action_guidance %}
+Please verify your warranty card, invoice, and product performance right away. If you need repairs, replacements, or an extended warranty plan, contact the provider before coverage expires on <strong>{{ expiry_date_str }}</strong>.
+{% endblock %}

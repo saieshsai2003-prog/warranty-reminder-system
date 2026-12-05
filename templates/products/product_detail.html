@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Warranty Reminder System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <a href="{% url 'products:product_list' %}" class="text-decoration-none small fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Products
+        </a>
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <h3 class="fw-bold mb-0">{{ product.name }}</h3>
+            {% if warranty %}
+            <span class="badge badge-soft-{{ warranty.status_badge_class }} fs-6">
+                {{ warranty.status_label }}
+            </span>
+            {% endif %}
+        </div>
+        <p class="text-muted mb-0">{{ product.brand }} &middot; {{ product.get_category_display }}</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'products:product_update' product.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil-square me-1"></i> Edit Product
+        </a>
+        {% if warranty %}
+        <a href="{% url 'warranties:warranty_update' warranty.pk %}" class="btn btn-outline-primary">
+            <i class="bi bi-shield-check me-1"></i> Edit Warranty
+        </a>
+        {% endif %}
+        <a href="{% url 'products:product_delete' product.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i> Delete
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Image & Documents -->
+    <div class="col-lg-4">
+        <div class="ui-card mb-4">
+            <div class="ui-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-image text-primary me-2"></i>Product Image</h6>
+            </div>
+            <div class="ui-card-body text-center">
+                {% if product.product_image %}
+                    <img src="{% url 'products:serve_file' product.pk 'image' %}" alt="{{ product.name }}" class="detail-hero-img mb-3">
+                    <a href="{% url 'products:serve_file' product.pk 'image' %}?download=1" class="btn btn-sm btn-light border w-100">
+                        <i class="bi bi-download me-1"></i> Download Image
+                    </a>
+                {% else %}
+                    <div class="py-5 bg-light rounded-3 text-muted">
+                        <i class="bi bi-camera fs-1 d-block mb-2"></i>
+                        No product image uploaded
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-folder2-open text-primary me-2"></i>Private Documents</h6>
+            </div>
+            <div class="ui-card-body d-grid gap-3">
+                <!-- Invoice -->
+                <div class="p-3 rounded-3 border bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-semibold small">
+                            <i class="bi bi-receipt me-1 text-primary"></i> Invoice / Purchase Bill
+                        </span>
+                        {% if product.invoice_file %}
+                            <span class="badge badge-soft-success">Uploaded</span>
+                        {% else %}
+                            <span class="badge badge-soft-secondary">Missing</span>
+                        {% endif %}
+                    </div>
+                    {% if product.invoice_file %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'products:serve_file' product.pk 'invoice' %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                <i class="bi bi-eye me-1"></i> View
+                            </a>
+                            <a href="{% url 'products:serve_file' product.pk 'invoice' %}?download=1" class="btn btn-sm btn-primary flex-grow-1">
+                                <i class="bi bi-download me-1"></i> Download
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No invoice uploaded yet.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Warranty Card -->
+                <div class="p-3 rounded-3 border bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-semibold small">
+                            <i class="bi bi-file-earmark-check me-1 text-success"></i> Warranty Card
+                        </span>
+                        {% if product.warranty_card_file %}
+                            <span class="badge badge-soft-success">Uploaded</span>
+                        {% else %}
+                            <span class="badge badge-soft-secondary">Missing</span>
+                        {% endif %}
+                    </div>
+                    {% if product.warranty_card_file %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'products:serve_file' product.pk 'warranty_card' %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                <i class="bi bi-eye me-1"></i> View
+                            </a>
+                            <a href="{% url 'products:serve_file' product.pk 'warranty_card' %}?download=1" class="btn btn-sm btn-primary flex-grow-1">
+                                <i class="bi bi-download me-1"></i> Download
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No warranty card uploaded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Product & Warranty Details -->
+    <div class="col-lg-8">
+        <!-- Warranty Coverage Card -->
+        {% if warranty %}
+        <div class="ui-card mb-4">
+            <div class="ui-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-shield-check text-primary me-2"></i>Warranty Coverage</h6>
+                <span class="badge badge-soft-{{ warranty.status_badge_class }}">{{ warranty.status_label }}</span>
+            </div>
+            <div class="ui-card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Duration</div>
+                        <div class="fw-bold">{{ warranty.duration_months }} month{{ warranty.duration_months|pluralize }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Start Date</div>
+                        <div class="fw-bold">{{ warranty.start_date|date:"d M Y" }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Expiry Date</div>
+                        <div class="fw-bold">{{ warranty.expiry_date|date:"d M Y" }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Time Remaining</div>
+                        <div class="fw-bold {% if warranty.is_expired %}text-danger{% elif warranty.is_expiring_soon %}text-warning{% else %}text-success{% endif %}">
+                            {% if warranty.days_remaining < 0 %}
+                                Expired ({{ warranty.days_remaining }} days)
+                            {% elif warranty.days_remaining == 0 %}
+                                Expires today
+                            {% else %}
+                                {{ warranty.days_remaining }} day{{ warranty.days_remaining|pluralize }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Warranty Timeline Elapsed</span>
+                        <span>{{ warranty.elapsed_percent }}%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-{{ warranty.status_badge_class }}" role="progressbar" style="width: {{ warranty.elapsed_percent }}%;" aria-valuenow="{{ warranty.elapsed_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                {% if warranty.warranty_provider or warranty.notes %}
+                <div class="row g-3 pt-2 border-top">
+                    {% if warranty.warranty_provider %}
+                    <div class="col-md-6">
+                        <div class="small text-muted">Warranty Provider</div>
+                        <div class="fw-medium">{{ warranty.warranty_provider }}</div>
+                    </div>
+                    {% endif %}
+                    {% if warranty.notes %}
+                    <div class="col-md-12">
+                        <div class="small text-muted">Warranty Notes</div>
+                        <div>{{ warranty.notes|linebreaksbr }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Product Specifications Card -->
+        <div class="ui-card mb-4">
+            <div class="ui-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-info-circle text-primary me-2"></i>Product Information</h6>
+            </div>
+            <div class="ui-card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Product Name</div>
+                        <div class="fw-semibold">{{ product.name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Brand</div>
+                        <div class="fw-semibold">{{ product.brand }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Category</div>
+                        <div class="fw-semibold">{{ product.get_category_display }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Model Number</div>
+                        <div class="fw-semibold">{{ product.model_number|default:"Not provided" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Serial Number</div>
+                        <div class="fw-semibold">{{ product.serial_number|default:"Not provided" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Purchase Date</div>
+                        <div class="fw-semibold">{{ product.purchase_date|date:"d M Y" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Purchase Price</div>
+                        <div class="fw-semibold">
+                            {% if product.purchase_price is not None %}
+                                {{ product.purchase_price }}
+                            {% else %}
+                                Not provided
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Store / Seller Name</div>
+                        <div class="fw-semibold">{{ product.store_name|default:"Not provided" }}</div>
+                    </div>
+                    {% if product.description %}
+                    <div class="col-12 pt-2 border-top">
+                        <div class="small text-muted mb-1">Description</div>
+                        <div>{{ product.description|linebreaksbr }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Reminders -->
+        {% if product_reminders %}
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bell text-primary me-2"></i>Reminder History</h6>
+            </div>
+            <div class="ui-card-body d-grid gap-2">
+                {% for reminder in product_reminders %}
+                <div class="p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="fw-semibold small">{{ reminder.title }}</div>
+                        <div class="small text-muted">{{ reminder.message }}</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-soft-secondary">{{ reminder.get_status_display }}</span>
+                        <span class="badge badge-soft-primary">{{ reminder.get_email_status_display }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

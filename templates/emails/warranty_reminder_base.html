@@ -1,0 +1,99 @@
+{% extends 'emails/base_email.html' %}
+
+{% block email_title %}{{ subject }}{% endblock %}
+
+{% block header_badge %}
+<span style="display:inline-block; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; background-color:{% block badge_bg %}#dbeafe{% endblock %}; color:{% block badge_color %}#1e40af{% endblock %}; white-space:nowrap;">
+    {% block stage_label %}Warranty Notice{% endblock %}
+</span>
+{% endblock %}
+
+{% block email_body %}
+<p style="margin:0 0 14px 0; font-size:16px; color:#0f172a; line-height:1.5;">
+    Hello <strong>{{ recipient_name }}</strong>,
+</p>
+
+<p style="margin:0 0 20px 0; font-size:15px; color:#334155; line-height:1.6;">
+    {% block stage_intro %}
+    This is a reminder to check the warranty status for your registered product before its coverage ends.
+    {% endblock %}
+</p>
+
+<!-- Urgency Callout Banner -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:22px; border-collapse:collapse;">
+    <tr>
+        <td style="background-color:{% block callout_bg %}#eff6ff{% endblock %}; border-left:4px solid {% block callout_border %}#2563eb{% endblock %}; border-radius:8px; padding:14px 16px;">
+            <div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:{% block callout_title_color %}#1e40af{% endblock %}; margin-bottom:4px;">
+                {% block callout_heading %}Reminder Stage: {{ interval_label }}{% endblock %}
+            </div>
+            <div style="font-size:14px; color:#1e293b; line-height:1.5;">
+                <strong>{{ product.name }}</strong> ({{ product.brand }}) expires on
+                <strong>{{ expiry_date_str }}</strong>
+                &mdash;
+                <strong>{% if days_left == 0 %}expires today{% elif days_left == 1 %}1 day remaining{% else %}{{ days_left }} days remaining{% endif %}</strong>.
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- Product & Warranty Summary Card -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:22px; border-collapse:separate;">
+    <tr>
+        <td colspan="2" style="padding:12px 16px; background-color:#0f172a; color:#ffffff; font-size:13px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; border-top-left-radius:9px; border-top-right-radius:9px;">
+            Product &amp; Warranty Details
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0; width:40%;">Product Name</td>
+        <td style="padding:10px 16px; font-size:14px; color:#0f172a; font-weight:600; border-bottom:1px solid #e2e8f0;">{{ product.name }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0;">Brand</td>
+        <td style="padding:10px 16px; font-size:14px; color:#0f172a; font-weight:600; border-bottom:1px solid #e2e8f0;">{{ product.brand }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0;">Category</td>
+        <td style="padding:10px 16px; font-size:14px; color:#0f172a; border-bottom:1px solid #e2e8f0;">{{ category_display }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0;">Model / Serial #</td>
+        <td style="padding:10px 16px; font-size:14px; color:#0f172a; border-bottom:1px solid #e2e8f0;">{{ product.model_number|default:"N/A" }} / {{ product.serial_number|default:"N/A" }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0;">Purchase Date</td>
+        <td style="padding:10px 16px; font-size:14px; color:#0f172a; border-bottom:1px solid #e2e8f0;">{{ purchase_date_str }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0;">Warranty Expiry Date</td>
+        <td style="padding:10px 16px; font-size:14px; color:#0f172a; font-weight:700; border-bottom:1px solid #e2e8f0;">{{ expiry_date_str }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 16px; font-size:13px; color:#64748b;">Days Remaining</td>
+        <td style="padding:10px 16px; font-size:14px; font-weight:700; color:{% block remaining_color %}#1d4ed8{% endblock %};">
+            {% if days_left == 0 %}Expires Today (0 days){% elif days_left == 1 %}1 day remaining{% else %}{{ days_left }} days remaining{% endif %}
+        </td>
+    </tr>
+</table>
+
+<p style="margin:0 0 22px 0; font-size:14px; color:#475569; line-height:1.6;">
+    {% block action_guidance %}
+    We recommend reviewing your invoice, warranty card, and any service issues now so you don't miss your coverage deadline.
+    {% endblock %}
+</p>
+
+<!-- CTA Button -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+    <tr>
+        <td align="center">
+            <a href="{{ product_url }}" target="_blank" rel="noopener" style="display:inline-block; background-color:#2563eb; color:#ffffff; text-decoration:none; font-size:15px; font-weight:700; padding:13px 26px; border-radius:10px; box-shadow:0 4px 12px rgba(37, 99, 235, 0.25);">
+                View Product &amp; Warranty Details
+            </a>
+        </td>
+    </tr>
+</table>
+
+<p style="margin:0; font-size:12px; color:#64748b; line-height:1.5; word-break:break-all;">
+    If the button above does not work, copy and paste this link into your browser:<br>
+    <a href="{{ product_url }}" style="color:#2563eb; text-decoration:underline;">{{ product_url }}</a>
+</p>
+{% endblock %}

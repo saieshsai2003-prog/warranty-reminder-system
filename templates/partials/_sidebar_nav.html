@@ -1,0 +1,71 @@
+{% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
+<div class="sidebar-nav">
+    <div class="sidebar-section-label">Overview</div>
+    <a href="{% url 'products:dashboard' %}"
+       class="sidebar-link {% if app_name == 'products' and url_name == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Dashboard</span>
+    </a>
+
+    <div class="sidebar-section-label">Inventory &amp; Coverage</div>
+    <a href="{% url 'products:product_list' %}"
+       class="sidebar-link {% if app_name == 'products' and url_name != 'dashboard' and url_name != 'product_create' %}active{% endif %}">
+        <i class="bi bi-box-seam-fill"></i>
+        <span>Products</span>
+    </a>
+    <a href="{% url 'products:product_create' %}"
+       class="sidebar-link {% if app_name == 'products' and url_name == 'product_create' %}active{% endif %}">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>Add Product</span>
+    </a>
+    <a href="{% url 'warranties:warranty_list' %}"
+       class="sidebar-link {% if app_name == 'warranties' %}active{% endif %}">
+        <i class="bi bi-shield-check"></i>
+        <span>Warranties</span>
+    </a>
+    <a href="{% url 'reminders:reminder_list' %}"
+       class="sidebar-link justify-content-between {% if app_name == 'reminders' %}active{% endif %}">
+        <span class="d-flex align-items-center gap-2">
+            <i class="bi bi-bell-fill"></i>
+            <span>Reminders</span>
+        </span>
+        {% if unread_reminder_count > 0 %}
+        <span class="badge rounded-pill {% if app_name == 'reminders' %}bg-white text-primary{% else %}bg-warning text-dark{% endif %}">
+            {{ unread_reminder_count }}
+        </span>
+        {% endif %}
+    </a>
+
+    <div class="sidebar-section-label">Account</div>
+    <a href="{% url 'accounts:profile' %}"
+       class="sidebar-link {% if app_name == 'accounts' %}active{% endif %}">
+        <i class="bi bi-person-circle"></i>
+        <span>Profile</span>
+    </a>
+</div>
+
+<div class="sidebar-footer">
+    <div class="sidebar-user-chip">
+        {% if user.profile.avatar %}
+            <img src="{% url 'accounts:avatar' %}" alt="{{ user.username }}" class="avatar-circle">
+        {% else %}
+            <span class="avatar-circle">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        {% endif %}
+        <div class="min-w-0">
+            <div class="text-white fw-semibold text-truncate small">
+                {{ user.get_full_name|default:user.username }}
+            </div>
+            <div class="text-secondary text-truncate" style="font-size: 0.72rem;">
+                {{ user.email|default:"No email set" }}
+            </div>
+        </div>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="sidebar-link text-danger-emphasis">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </button>
+    </form>
+</div>
+{% endwith %}
